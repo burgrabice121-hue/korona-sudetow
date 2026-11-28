@@ -2179,10 +2179,10 @@ function offerCard(off, inList){
   var name = pk ? pk.p.name : off.peakId;
   return '<div class="'+(inList ? 'dl-inv' : 'iv-card')+'">'+
     (inList ? '<div class="dl-main"><div class="dl-name">'+esc(name)+(pk ? ' <small>'+esc(pk.p.pasmo)+'</small>' : '')+'</div>'+
-        '<div class="dl-meta">od: '+esc(off.fromName || 'uczestnik')+(off.date ? ' · '+fmtDate(off.date) : '')+' · '+esc(offerSummary(off.photoCount, off.fieldKeys, off.newDate))+'</div></div>'
+        '<div class="dl-meta">od: '+esc(off.fromName || 'uczestnik')+(off.date ? ' · '+(off.dateApprox ? 'ok. ' : '')+fmtDate(off.date) : '')+' · '+esc(offerSummary(off.photoCount, off.fieldKeys, off.newDate))+'</div></div>'
       : '<div class="iv-who"><b>'+esc(off.fromName || 'Uczestnik')+'</b> przesyła zmiany do Waszego wspólnego wejścia:</div>'+
         '<div class="iv-peak">'+esc(name)+(pk ? ' <small>'+esc(pk.p.pasmo)+'</small>' : '')+'</div>'+
-        '<div class="iv-meta">'+(off.date ? fmtDate(off.date)+' · ' : '')+esc(offerSummary(off.photoCount, off.fieldKeys, off.newDate))+'</div>'+
+        '<div class="iv-meta">'+(off.date ? (off.dateApprox ? 'ok. ' : '')+fmtDate(off.date)+' · ' : '')+esc(offerSummary(off.photoCount, off.fieldKeys, off.newDate))+'</div>'+
         '<div class="iv-after">Dopisane zostanie tylko to, czego nie masz — Twoje zdjęcia i wypełnione pola zostają bez zmian.</div>')+
     '<div class="'+(inList ? 'dl-inv-btns' : 'iv-btns')+'"><button type="button" class="dy-btn ghost" data-odecline="'+esc(off.id)+'">Odrzuć</button>'+
       '<button type="button" class="dy-btn primary" data-oapply="'+esc(off.id)+'">Przyjmij</button></div>'+
