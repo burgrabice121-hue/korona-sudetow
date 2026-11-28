@@ -2068,10 +2068,11 @@ var OFFER_TIP = 'Zaproponuj drugiej osobie swoje nowe zdjęcia i dane, których 
    Każda strona przyjętego zaproszenia może zaproponować drugiej nowe zdjęcia i pola, które tamta ma puste.
    Nic nie jest nadpisywane; adresat przyjmuje albo odrzuca propozycję. */
 var FIELD_PL = {date:'data', from:'skąd', to:'dokąd', km:'dystans', ascent:'podejście', note:'wspomnienie', link:'link', track:'ślad trasy'};
-function offerSummary(n, keys){
+function offerSummary(n, keys, newDate){
   var parts = [];
   if(n) parts.push(n===1 ? '1 nowe zdjęcie' : n+(n<5 ? ' nowe zdjęcia' : ' nowych zdjęć'));
-  var f = (keys||[]).map(function(k){ return FIELD_PL[k]; }).filter(Boolean);
+  // P71: proponowana data z wartością (np. dokładna zamiast przybliżonej „ok.”)
+  var f = (keys||[]).map(function(k){ return k==='date' && newDate ? FIELD_PL[k]+' '+fmtDate(newDate) : FIELD_PL[k]; }).filter(Boolean);
   if(f.length) parts.push('uzupełnienie: '+f.join(', '));
   return parts.join('; ');
 }
@@ -2083,7 +2084,7 @@ function sendOffer(inviteId, btn, errEl, onSent){
   f.callable('offerUpdate').then(function(fn){ return fn({inviteId:inviteId}); }).then(function(res){
     var d = res && res.data || {};
     if(btn){ btn.textContent = 'Wysłano'; }
-    toast('Wysłano propozycję: '+offerSummary(d.photoCount, d.fieldKeys)+(d.skipped ? ' (limit zdjęć: '+d.skipped+' pominięte)' : ''));
+    toast('Wysłano propozycję: '+offerSummary(d.photoCount, d.fieldKeys, d.newDate)+(d.skipped ? ' (limit zdjęć: '+d.skipped+' pominięte)' : ''));
     if(onSent) onSent();
   }).catch(function(e){
     console.warn('Wysłanie zmian nieudane', e);
@@ -2178,10 +2179,10 @@ function offerCard(off, inList){
   var name = pk ? pk.p.name : off.peakId;
   return '<div class="'+(inList ? 'dl-inv' : 'iv-card')+'">'+
     (inList ? '<div class="dl-main"><div class="dl-name">'+esc(name)+(pk ? ' <small>'+esc(pk.p.pasmo)+'</small>' : '')+'</div>'+
-        '<div class="dl-meta">od: '+esc(off.fromName || 'uczestnik')+(off.date ? ' · '+fmtDate(off.date) : '')+' · '+esc(offerSummary(off.photoCount, off.fieldKeys))+'</div></div>'
+        '<div class="dl-meta">od: '+esc(off.fromName || 'uczestnik')+(off.date ? ' · '+fmtDate(off.date) : '')+' · '+esc(offerSummary(off.photoCount, off.fieldKeys, off.newDate))+'</div></div>'
       : '<div class="iv-who"><b>'+esc(off.fromName || 'Uczestnik')+'</b> przesyła zmiany do Waszego wspólnego wejścia:</div>'+
         '<div class="iv-peak">'+esc(name)+(pk ? ' <small>'+esc(pk.p.pasmo)+'</small>' : '')+'</div>'+
-        '<div class="iv-meta">'+(off.date ? fmtDate(off.date)+' · ' : '')+esc(offerSummary(off.photoCount, off.fieldKeys))+'</div>'+
+        '<div class="iv-meta">'+(off.date ? fmtDate(off.date)+' · ' : '')+esc(offerSummary(off.photoCount, off.fieldKeys, off.newDate))+'</div>'+
         '<div class="iv-after">Dopisane zostanie tylko to, czego nie masz — Twoje zdjęcia i wypełnione pola zostają bez zmian.</div>')+
     '<div class="'+(inList ? 'dl-inv-btns' : 'iv-btns')+'"><button type="button" class="dy-btn ghost" data-odecline="'+esc(off.id)+'">Odrzuć</button>'+
       '<button type="button" class="dy-btn primary" data-oapply="'+esc(off.id)+'">Przyjmij</button></div>'+
