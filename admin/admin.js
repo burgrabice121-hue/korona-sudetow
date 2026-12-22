@@ -648,7 +648,7 @@ function drawTraffic(d){
     return '<td class="n">'+r.visits+'</td><td class="n">'+r.views+'</td><td class="n">'+avgDur(r, by)+'</td><td class="n">'+fmtDur(r.sec)+'</td>';
   };
   var table = function(first, avg, rows){
-    return '<div class="ad-scroll"><table class="ad-table"><thead><tr><th>'+first+'</th><th>Odwiedziny</th><th>Odsłony</th><th>'+avg+'</th><th>Łączny czas</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+    return '<div class="ad-scroll"><table class="ad-table"><thead><tr><th>'+first+'</th><th class="n">Odwiedziny</th><th class="n">Odsłony</th><th class="n">'+avg+'</th><th class="n">Łączny czas</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
   };
   main(nav('#odwiedziny')+
     '<div class="ad-bar"><label>Okres <select id="ad-traffic-days">'+[7,30,90,365].map(function(n){
