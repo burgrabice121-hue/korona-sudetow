@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════
    admin.js — panel administracyjny: etap A (P41) odczyt, etap B (P42) poprawki na karcie użytkownika.
    Dane wyłącznie przez functions adminApi (Admin SDK); przeglądarka nie czyta cudzych dokumentów.
-   Widoki (adres po #): lista użytkowników · #u/<uid> karta · #zgloszenia · #dziennik
+   Widoki (adres po #): lista użytkowników · #u/<uid> karta · #zgloszenia · #wiadomosci · #odwiedziny · #dziennik
    Nazwy szczytów z ../peaks-data.js (KS/WKS/DKS); ks/wks/dks w users/{uid} to numery pozycji na tych listach.
    ═══════════════════════════════════════════════════════════ */
 (function(){
@@ -91,7 +91,7 @@ function renderWho(user){
 
 /* ── nawigacja ── */
 function nav(active){
-  var t = [['','Użytkownicy'],['#zgloszenia','Zgłoszenia'],['#wiadomosci','Wiadomości'],['#dziennik','Dziennik zmian']];
+  var t = [['','Użytkownicy'],['#zgloszenia','Zgłoszenia'],['#wiadomosci','Wiadomości'],['#odwiedziny','Odwiedziny'],['#dziennik','Dziennik zmian']];
   return '<nav class="ad-nav">'+t.map(function(x){
     return '<a href="'+(x[0]||'#')+'" class="'+(active===x[0]?'on':'')+'">'+x[1]+'</a>';
   }).join('')+'</nav>';
@@ -102,6 +102,7 @@ function route(){
   if(h==='#zgloszenia') return showFeedback();
   if(h==='#dziennik') return showLog();
   if(h==='#wiadomosci') return showNews();
+  if(h==='#odwiedziny') return showTraffic();
   showUsers(false);
 }
 
@@ -619,6 +620,49 @@ function newsPreview(id){
   }).catch(function(e){ flash(e && e.message || 'Nie udało się pobrać podglądu.', true); });
 }
 
+/* ── odwiedziny (P73, licznik.js → functions licznik): sumy dzienne, bez identyfikatorów ── */
+var trafficDays = 30;
+var PAGE_NAMES = {home:'Strona główna (viasudetica.eu)', wks:'wielkakoronasudetow.pl', izolacja:'Izolacja', wybitnosc:'Wybitność',
+  'korony-sudetow':'Korony Sudetów', aktualnosci:'Aktualności (spis)', inne:'inne'};
+function pageName(k){ return PAGE_NAMES[k] || (k.indexOf('aktualnosci/')===0 ? 'Wpis: '+k.slice(12) : k); }
+function fmtDur(s){
+  s = Math.round(s||0);
+  if(s < 60) return s+' s';
+  var m = Math.floor(s/60);
+  return m < 60 ? m+' min '+(s%60)+' s' : Math.floor(m/60)+' godz. '+(m%60)+' min';
+}
+function avgDur(r, by){ return r[by] ? fmtDur(r.sec/r[by]) : '—'; }
+function trafficOff(){ try { return localStorage.getItem('korona_licznik')==='0'; } catch(e){ return false; } }
+function showTraffic(){
+  main(nav('#odwiedziny')+'<p class="ad-muted">Pobieram odwiedziny…</p>');
+  var days = trafficDays;
+  api('traffic', {days:days}).then(function(d){
+    if(location.hash==='#odwiedziny' && days===trafficDays) drawTraffic(d);
+  }).catch(function(e){ if(location.hash==='#odwiedziny') main(nav('#odwiedziny')+errBox(e)); });
+}
+function drawTraffic(d){
+  var t = d.total;
+  var tiles = [[d.today.visits,'odwiedzin dzisiaj'],[t.visits,'odwiedzin w okresie'],[t.views,'odsłon w okresie'],
+    [avgDur(t,'visits'),'średni czas odwiedzin'],[fmtDur(t.sec),'łączny czas na stronie']];
+  var cells = function(r, by){
+    return '<td class="n">'+r.visits+'</td><td class="n">'+r.views+'</td><td class="n">'+avgDur(r, by)+'</td><td class="n">'+fmtDur(r.sec)+'</td>';
+  };
+  var table = function(first, avg, rows){
+    return '<div class="ad-scroll"><table class="ad-table"><thead><tr><th>'+first+'</th><th>Odwiedziny</th><th>Odsłony</th><th>'+avg+'</th><th>Łączny czas</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  };
+  main(nav('#odwiedziny')+
+    '<div class="ad-bar"><label>Okres <select id="ad-traffic-days">'+[7,30,90,365].map(function(n){
+      return '<option value="'+n+'"'+(n===trafficDays?' selected':'')+'>'+n+' dni</option>'; }).join('')+'</select></label>'+
+      '<button type="button" class="ad-btn" data-traffic="1">Odśwież</button>'+
+      '<label><input type="checkbox" id="ad-traffic-off"'+(trafficOff()?' checked':'')+'> Nie licz moich odwiedzin viasudetica.eu w tej przeglądarce</label></div>'+
+    (d.since ? '<div class="ad-tiles ad-tiles-wide">'+tiles.map(function(x){ return '<div class="ad-tile"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'; }).join('')+'</div>'+
+      '<p class="ad-muted">Licznik działa od '+fmtIso(d.since)+'. Odwiedziny = wejście na stronę z zewnątrz; przejścia między naszymi stronami i odświeżenia to kolejne odsłony. '+
+        'Czas liczy się tylko, gdy strona jest widoczna i używana. Ta sama osoba wracająca później to nowe odwiedziny (bez ciasteczek nie rozpoznajemy osób).</p>'+
+      section('Strony', table('Strona', 'Średnio na odsłonę', d.pages.map(function(p){ return '<tr><td>'+esc(pageName(p.page))+'</td>'+cells(p,'views')+'</tr>'; }).join('')))+
+      section('Dni', table('Dzień', 'Średnio na odwiedziny', d.days.map(function(r){ return '<tr><td>'+fmtIso(r.day)+'</td>'+cells(r,'visits')+'</tr>'; }).join('')))
+    : '<p class="ad-muted">Brak danych. Licznik zacznie zbierać je od pierwszych odwiedzin po wgraniu strony.</p>'));
+}
+
 /* ── zdarzenia ── */
 document.addEventListener('click', function(ev){
   var t = ev.target;
@@ -631,6 +675,7 @@ document.addEventListener('click', function(ev){
   if(th){ var k = th.getAttribute('data-sort'); if(sortKey===k) sortDir = -sortDir; else { sortKey = k; sortDir = 1; } drawTable(); return; }
   var tr = t.closest('tr[data-uid]');
   if(tr){ location.hash = 'u/'+encodeURIComponent(tr.getAttribute('data-uid')); return; }
+  if(t.closest('[data-traffic]')) return showTraffic();
   if(t.closest('[data-csv]')) return csv();
   if(t.closest('[data-refresh]')) return showUsers(true);
   var fbBtn = t.closest('[data-fb]');
@@ -649,6 +694,11 @@ document.addEventListener('input', function(ev){
 });
 document.addEventListener('change', function(ev){
   if(ev.target.id==='ad-filter'){ filterKey = ev.target.value; drawTable(); }
+  if(ev.target.id==='ad-traffic-days'){ trafficDays = +ev.target.value; showTraffic(); }
+  if(ev.target.id==='ad-traffic-off'){
+    try { if(ev.target.checked) localStorage.setItem('korona_licznik', '0'); else localStorage.removeItem('korona_licznik'); }
+    catch(e){ ev.target.checked = false; alert('Przeglądarka nie pozwala zapisać tego ustawienia.'); }
+  }
 });
 window.addEventListener('hashchange', function(){ if(window._fb && window._fb.auth.currentUser) route(); });
 
