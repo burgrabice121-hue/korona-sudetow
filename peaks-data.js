@@ -66,7 +66,8 @@ const DKS = [
 
 /* Korona Pogórzy Sudeckich (KPS, 2026-11-13): reprezentanci jednostek bez szczytu w KS/WKS/DKS — najwybitniejszy szczyt
    jednostki (>= 50 m) oraz szczyt najwyższy i zarazem najwybitniejszy. Do premiery widoczna tylko dla administratorów
-   (app.js KPS_PREVIEW_UIDS). Pozycje [0..5] przeniesione z DKS (migrateV16), [6..10] nowe. */
+   (app.js KPS_PREVIEW_UIDS). Pozycje [0..5] przeniesione z DKS (migrateV16), [6..10] nowe, [11] Sarnica
+   (2026-12-23, nowe pasmo Pogórze Kłodzko-Złotostockie; dopisana na końcu, bez migracji). */
 const KPS = [
   { id:"nowa-kopa", name:"Nowa Kopa",         cz:"Nová Kopa",      alt:555, prom:119, izol:5,    pasmo:"Obniżenie Ścinawki (Kotlina Broumovska)", kraj:"PL",    lat:50.54294, lng:16.43495, note:"Najwyższy szczyt Obniżenia Ścinawki" },
   { id:"bozi-hora", name:"Boží hora",         cz:"Boží hora",      alt:527, prom:127, izol:3.8,  pasmo:"Pogórze Żulowskie",                kraj:"CZ",    lat:50.3103, lng:17.1121, note:"Najwyższy i najwybitniejszy szczyt Pogórza Żulowskiego" },
@@ -79,4 +80,5 @@ const KPS = [
   { id:"lazek", name:"Łazek",                 cz:"—",              alt:559, prom:85,  izol:1.3,  pasmo:"Rów Górnej Nysy",                  kraj:"PL",    lat:50.29821, lng:16.74205, note:"Najwybitniejszy szczyt Rowu Górnej Nysy" },
   { id:"waly", name:"Wały",                   cz:"—",              alt:447, prom:81,  izol:4.8,  pasmo:"Pogórze Wałbrzyskie",              kraj:"PL",    lat:50.87358, lng:16.25416, note:"Najwybitniejszy szczyt Pogórza Wałbrzyskiego" },
   { id:"czerwoniak", name:"Czerwoniak",       cz:"—",              alt:400, prom:56,  izol:2.6,  pasmo:"Kotlina Kłodzka",                  kraj:"PL",    lat:50.40393, lng:16.62388, note:"Najwybitniejszy szczyt Kotliny Kłodzkiej" },
+  { id:"sarnica", name:"Sarnica",             cz:"—",              alt:551, prom:123, izol:4,    pasmo:"Pogórze Kłodzko-Złotostockie",     kraj:"PL",    lat:50.37358, lng:16.72992, note:"Najwybitniejszy szczyt Pogórza Kłodzko-Złotostockiego" },
 ];
