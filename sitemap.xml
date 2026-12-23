@@ -13,7 +13,19 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://viasudetica.eu/aktualnosci/index-en.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://viasudetica.eu/aktualnosci/pogorze-klodzko-zlotostockie.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://viasudetica.eu/aktualnosci/pogorze-klodzko-zlotostockie-en.html</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -25,8 +37,20 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://viasudetica.eu/aktualnosci/granica-zloty-stok-en.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://viasudetica.eu/aktualnosci/krag-sudetczykow.html</loc>
     <lastmod>2026-11-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://viasudetica.eu/aktualnosci/krag-sudetczykow-en.html</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -37,14 +61,32 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://viasudetica.eu/aktualnosci/diamentowa-korona-150-m-en.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://viasudetica.eu/aktualnosci/sudety-na-modelu-terenu.html</loc>
     <lastmod>2026-11-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://viasudetica.eu/aktualnosci/sudety-na-modelu-terenu-en.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://viasudetica.eu/aktualnosci/gora-wszystkich-swietych.html</loc>
     <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://viasudetica.eu/aktualnosci/gora-wszystkich-swietych-en.html</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>

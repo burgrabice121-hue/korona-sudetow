@@ -623,8 +623,8 @@ function newsPreview(id){
 /* ── odwiedziny (P73, licznik.js → functions licznik): sumy dzienne, bez identyfikatorów ── */
 var trafficDays = 30;
 var PAGE_NAMES = {home:'Strona główna (viasudetica.eu)', wks:'wielkakoronasudetow.pl', izolacja:'Izolacja', wybitnosc:'Wybitność',
-  'korony-sudetow':'Korony Sudetów', aktualnosci:'Aktualności (spis)', inne:'inne'};
-function pageName(k){ return PAGE_NAMES[k] || (k.indexOf('aktualnosci/')===0 ? 'Wpis: '+k.slice(12) : k); }
+  'korony-sudetow':'Korony Sudetów', aktualnosci:'Aktualności (spis)', 'aktualnosci/index-en':'Aktualności (spis, EN)', inne:'inne'};
+function pageName(k){ return PAGE_NAMES[k] || (k.indexOf('aktualnosci/')===0 ? 'Wpis: '+k.slice(12).replace(/-en$/, ' (EN)') : k); }
 function fmtDur(s){
   s = Math.round(s||0);
   if(s < 60) return s+' s';

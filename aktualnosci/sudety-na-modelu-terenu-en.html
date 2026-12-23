@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The whole Sudetes chain on a terrain model: new criteria and changes to the Crown</title>
+<meta name="description" content="We have recalculated the prominence and isolation of summits across the whole Sudetes on GUGiK and ČÚZK terrain models. Valtenberg and Královecký Špičák moved to the Diamond Crown, Strażna left the list; the Crown has 63 summits.">
+<meta name="author" content="Wojciech Rogala">
+<link rel="canonical" href="https://viasudetica.eu/aktualnosci/sudety-na-modelu-terenu-en.html">
+<link rel="alternate" hreflang="pl" href="https://viasudetica.eu/aktualnosci/sudety-na-modelu-terenu.html">
+<link rel="alternate" hreflang="en" href="https://viasudetica.eu/aktualnosci/sudety-na-modelu-terenu-en.html">
+<link rel="alternate" hreflang="x-default" href="https://viasudetica.eu/aktualnosci/sudety-na-modelu-terenu-en.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Great Crown of the Sudetes">
+<meta property="og:title" content="The whole Sudetes chain on a terrain model">
+<meta property="og:description" content="New measurements of prominence and isolation: 8/15/40 = 63 summits. What has changed and why.">
+<meta property="og:url" content="https://viasudetica.eu/aktualnosci/sudety-na-modelu-terenu-en.html">
+<meta property="og:image" content="https://viasudetica.eu/hero.jpg">
+<meta property="og:locale" content="en_GB">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "The whole Sudetes chain on a terrain model: new criteria and changes to the Crown",
+  "datePublished": "2026-11-11",
+  "inLanguage": "en",
+  "author": {"@type": "Person", "name": "Wojciech Rogala"},
+  "publisher": {"@type": "Organization", "name": "Great Crown of the Sudetes", "url": "https://viasudetica.eu/"},
+  "mainEntityOfPage": "https://viasudetica.eu/aktualnosci/sudety-na-modelu-terenu-en.html"
+}
+</script>
+<style>
+:root {
+  --stone:#2C2A25; --bark:#4A4035; --moss:#5C6B3A; --lichen:#8A9E5A;
+  --cream:#F5F0E8; --parchment:#EDE6D6; --fog:#D4CCBA; --rust:#A0522D;
+  --clay:#C47A45; --snow:#FAFAF7; --muted:#6b6459;
+  --serif:Georgia, serif; --mono:'Courier New', monospace;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--cream); color:var(--stone); font-family:var(--serif); }
+a { color:var(--rust); }
+.top { background:var(--stone); padding:0.9rem 1.2rem; }
+.top a { color:var(--parchment); text-decoration:none; font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
+article { max-width:760px; margin:0 auto; padding:3rem 1.2rem 4rem; }
+.label { font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--clay); }
+h1 { font-size:2.2rem; line-height:1.2; margin:0.6rem 0 0.8rem; }
+h1 em { color:var(--rust); }
+.meta { font-family:var(--mono); font-size:12px; color:var(--muted); margin-bottom:2rem; }
+.lead { font-size:1.15rem; line-height:1.75; color:var(--bark); }
+h2 { font-size:1.45rem; margin:2.6rem 0 0.8rem; }
+p, li { font-size:16px; line-height:1.8; }
+.swap { display:grid; grid-template-columns:1fr auto 1fr; gap:1rem; align-items:stretch; margin:1.6rem 0; }
+.swap .card { background:var(--snow); border-radius:8px; padding:1.1rem 1.2rem; border-left:3px solid var(--fog); }
+.swap .card.new { border-left-color:var(--clay); }
+.swap .arrow { align-self:center; font-size:1.6rem; color:var(--clay); }
+.card .tag { font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.card .name { font-size:1.3rem; margin:0.3rem 0 0.5rem; }
+.card .old .name { color:var(--muted); }
+.card dl { display:grid; grid-template-columns:auto 1fr; gap:0.15rem 0.8rem; margin:0; font-size:14px; }
+.card dt { color:var(--muted); }
+.card dd { margin:0; }
+.fact { background:var(--stone); color:var(--snow); border-radius:8px; padding:1.4rem 1.5rem; margin:2rem 0; }
+.fact .label { color:var(--clay); }
+.fact p { margin:0.5rem 0 0; color:var(--parchment); }
+.fact strong { color:var(--snow); }
+figure { margin:1.8rem 0; background:var(--snow); border-radius:8px; padding:1.2rem; }
+figure svg { width:100%; height:auto; display:block; }
+figcaption { font-size:13px; line-height:1.6; color:var(--muted); margin-top:0.6rem; }
+table { width:100%; border-collapse:collapse; font-size:14px; margin:1rem 0; }
+th, td { text-align:left; padding:0.45rem 0.6rem; border-bottom:1px solid var(--fog); }
+th { font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:400; }
+td.num { text-align:right; font-variant-numeric:tabular-nums; }
+tr.win td { font-weight:bold; }
+tr.was td { color:var(--muted); font-style:italic; }
+h3 { font-size:1.15rem; margin:2rem 0 0.5rem; color:var(--bark); }
+.edu { background:var(--parchment); border-radius:8px; padding:0.2rem 1.4rem 1.2rem; margin:2rem 0; }
+.edu figure { background:var(--snow); }
+.tablewrap { overflow-x:auto; }
+.legend { list-style:none; padding:0; margin:0.7rem 0 0; display:flex; flex-wrap:wrap; gap:0.25rem 1.1rem; }
+.legend li { font-size:13px; line-height:1.5; color:var(--bark); }
+.legend i { display:inline-block; width:20px; height:3px; vertical-align:middle; margin-right:6px; }
+.legend i.bracket { width:3px; height:12px; background:#A0522D; margin:0 14px 0 9px; }
+.charts { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.4rem 0; }
+.chart { display:flex; flex-direction:column; gap:0.35rem; background:var(--snow); border-radius:8px; border-left:3px solid var(--clay); padding:1rem 1.2rem; text-decoration:none; color:var(--bark); font-size:14px; line-height:1.6; }
+.chart:hover { background:#fff; }
+.chart strong { font-size:1.1rem; color:var(--stone); }
+.chart .tag { font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.chart .more { color:var(--rust); }
+.note { color:var(--muted); font-size:13px; }
+.talk { background:var(--parchment); border-radius:8px; padding:0.2rem 1.4rem 1.3rem; margin:2.4rem 0 1rem; }
+.talk h2 { margin-top:1.4rem; }
+.talk label { display:block; font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0.9rem 0 0.3rem; }
+.talk textarea, .talk input { width:100%; font:inherit; font-size:15px; padding:0.6rem 0.7rem; border:1px solid var(--fog); border-radius:5px; background:var(--snow); color:var(--stone); }
+.talk textarea { min-height:7rem; resize:vertical; }
+.talk button { margin-top:0.9rem; background:var(--bark); color:var(--snow); border:0; border-radius:5px; padding:0.7rem 1.3rem; font:inherit; font-size:15px; cursor:pointer; }
+.talk button:disabled { opacity:.6; cursor:default; }
+.talk .status { margin-top:0.7rem; font-size:14px; color:var(--moss); }
+.talk .status.err { color:var(--rust); }
+.qa { border-left:3px solid var(--lichen); padding:0.2rem 0 0.2rem 1rem; margin:1.2rem 0; }
+.qa .q { font-style:italic; color:var(--moss); }
+.cta { display:inline-block; background:var(--bark); color:var(--snow); text-decoration:none; padding:0.8rem 1.4rem; border-radius:5px; margin-top:1rem; }
+.sources { font-size:13px; color:var(--muted); }
+.sources li { font-size:13px; line-height:1.6; }
+@media (max-width:640px) {
+  h1 { font-size:1.7rem; }
+  .swap { grid-template-columns:1fr; }
+  .charts { grid-template-columns:1fr; }
+  .edu { padding:0.2rem 1rem 1rem; }
+  .edu figure { padding:0.7rem; margin:1.4rem -0.4rem; }
+  table { font-size:13px; }
+  th, td { padding:0.4rem 0.35rem; }
+  .swap .arrow { transform:rotate(90deg); justify-self:center; }
+}
+</style>
+</head>
+<body>
+<div class="top"><a href="https://viasudetica.eu/?lang=en">← Great Crown of the Sudetes</a> <span style="color:#6b6459">·</span> <a href="index-en.html">News</a> <span style="color:#6b6459">·</span> <a href="sudety-na-modelu-terenu.html" hreflang="pl" lang="pl">Polski</a></div>
+<article>
+  <div class="label">Research · List of summits</div>
+  <h1>The whole Sudetes chain <em>on a terrain model</em></h1>
+  <div class="meta">11 November 2026 · Wojciech Rogala</div>
+  <p class="note"><strong>Update, 14 November 2026:</strong> since 13 November, a summit representing its range has entered the Diamond Crown only if its prominence is at least 150 m. The Diamond Crown now has 34 summits, and the whole Crown 57. For details, see the post <a href="diamentowa-korona-150-m-en.html">Diamond Crown: a 150 m threshold for summits representing their ranges</a>.</p>
+
+  <p class="lead">We have recalculated the prominence and isolation of summits across the whole Sudetes using digital terrain models from airborne laser scanning. For some summits the results differ clearly from the values given in other sources and from our own earlier findings, which were based on manual map analysis. As a result, three summits have changed their place on the list, and the Crown now has 63 summits.</p>
+
+  <div class="swap">
+    <div class="card old">
+      <div class="tag">Before</div>
+      <div class="name">64 summits</div>
+      <dl><dt>Crown</dt><dd>8</dd><dt>Great Crown</dt><dd>17</dd><dt>Diamond Crown</dt><dd>39</dd></dl>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card new">
+      <div class="tag">Now</div>
+      <div class="name">63 summits</div>
+      <dl><dt>Crown</dt><dd>8</dd><dt>Great Crown</dt><dd>15</dd><dt>Diamond Crown</dt><dd>40</dd></dl>
+    </div>
+  </div>
+
+  <h2>What we studied</h2>
+  <ul>
+    <li><strong>Data:</strong> digital terrain models from airborne laser scanning, the Polish NMT from GUGiK and the Czech DMR 5G from ČÚZK. These are models of the bare ground, without trees and buildings.</li>
+    <li><strong>Scope:</strong> we calculated isolation for 243 summits and prominence for 265. These are all the high points with a prominence of at least 100 m and all the summits on the list.</li>
+    <li><strong>Accuracy:</strong> we read summit elevations from a grid of approx. 1 m, and passes from a grid of approx. 11 × 19 m.</li>
+  </ul>
+  <p>This is probably the first study of the isolation and prominence of Sudetes summits to cover the range so comprehensively on the basis of a terrain model. We explained how prominence is calculated, and why a terrain model is better for this purpose than maps or satellite models, using the example of <a href="gora-wszystkich-swietych-en.html">Góra Wszystkich Świętych</a>.</p>
+
+  <h2>Criteria</h2>
+  <p>We reviewed the criteria for including summits using the new data on <strong>prominence</strong> (how far a summit rises above the lowest pass you have to descend to in order to reach a higher summit) and <strong>isolation</strong> (the distance to the nearest higher summit). Two numbers still decide a summit’s place: prominence and isolation. Meeting one of the criteria is enough.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Tier</th><th>Prominence</th><th>or isolation</th></tr>
+    <tr><td>Crown</td><td>above 500 m</td><td>above 21 km <span class="note">(previously 25 km)</span></td></tr>
+    <tr><td>Great Crown</td><td>at least 350 m</td><td>above 14 km</td></tr>
+    <tr><td>Diamond Crown</td><td>above 270 m</td><td>at least 10 km</td></tr>
+  </table></div>
+  <p>The Diamond Crown also includes the most prominent summits of those ranges, foothill zones and basins that are not represented in the higher tiers.</p>
+  <p>The thresholds are not plucked out of thin air. We checked them with the Jenks natural breaks method, which looks for places in the data where values form groups of their own accord. The goodness of variance fit (GVF) is approx. 0.95, where 1 would mean a perfect division. You can view both charts and check for yourself where each summit lies:</p>
+  <div class="charts">
+    <a class="chart" href="../izolacja.html" hreflang="pl">
+      <span class="tag">Chart</span>
+      <strong>Isolation of Sudetes summits</strong>
+      <span>All summits in order of decreasing isolation, with Jenks cohorts and the thresholds of 21, 14, 10 and 7 km.</span>
+      <span class="more">Open the chart (in Polish) →</span>
+    </a>
+    <a class="chart" href="../wybitnosc.html" hreflang="pl">
+      <span class="tag">Chart</span>
+      <strong>Prominence of Sudetes summits</strong>
+      <span>Summits in order of decreasing prominence, with Jenks cohorts. You can switch to the thresholds of 500, 350, 270 and 200 m.</span>
+      <span class="more">Open the chart (in Polish) →</span>
+    </a>
+  </div>
+
+  <h2>Changes to the list</h2>
+  <div class="qa">
+    <p class="q"><a href="../?szczyt=valtenberg&amp;lang=en">Valtenberg</a>: from the Great Crown to the Diamond Crown</p>
+    <p>The isolation of Valtenberg is 12.3 km, not 15 km. That is its distance to Tanečnice (599 m), which is higher. This is below the Great Crown threshold (14 km), but above that of the Diamond Crown (10 km).</p>
+  </div>
+  <div class="qa">
+    <p class="q"><a href="../?szczyt=kralovecky-spicak&amp;lang=en">Královecký Špičák</a>: from the Great Crown to the Diamond Crown</p>
+    <p>The prominence of Královecký Špičák is 340 m (key col 541 m), which is less than the 350 m required for the Great Crown. It comfortably qualifies for the Diamond Crown (threshold 270 m).</p>
+  </div>
+  <div class="qa">
+    <p class="q">Strażna: removed from the list</p>
+    <p>The neighbouring Křížový vrch turned out to be 0.4 m higher (641.9 m against 641.5 m; OpenStreetMap shows the same). Strażna is therefore not the highest point of its ridge and has a prominence of only 25 m (instead of 92 m) and an isolation of 2.6 km (instead of 12 km). The Witków Foothills are still represented in the Crown by <a href="../?szczyt=hurka&amp;lang=en">Hůrka</a>.</p>
+  </div>
+
+  <div class="fact">
+    <div class="label">Did you know?</div>
+    <p><strong>40 centimetres decided a place in the Crown.</strong> That is how much lower Strażna is than the neighbouring Křížový vrch. Yet Křížový vrch did not make it into the Crown either, because it does not meet the isolation criterion: the higher Czerwona Góra lies less than 10 km away.</p>
+  </div>
+
+  <h2>What this means for you</h2>
+  <ul>
+    <li>Ascents of Valtenberg and Královecký Špičák have moved to the Diamond Crown automatically. You do not need to do anything.</li>
+    <li>An ascent of Strażna no longer counts towards the Crown, because the summit is not on the list.</li>
+  </ul>
+
+  <h2>What we do not take from the model</h2>
+  <ul>
+    <li><strong>Man-made cuts in the terrain.</strong> A railway or road cutting lowers a pass, and the terrain model then shows a greater prominence than the mountain would have without human intervention. The same applies to quarries. That is why <a href="../?szczyt=snieznik&amp;lang=en">Śnieżnik</a> (railway cutting at Ramzovské sedlo), <a href="../?szczyt=jested&amp;lang=en">Ještěd</a> (motorway cutting) and Humrich (road cutting) have kept their map-based prominence.</li>
+    <li><strong>Buildings on the summit.</strong> On Grodziec the castle makes the terrain model overstate the summit, so we took its elevation from a map.</li>
+    <li><strong>Saxony.</strong> There is no open bare-ground model for Saxony, so the prominence of German summits comes from topographic maps. Our calculations confirm it to within a few metres.</li>
+  </ul>
+
+  <h2>What we are still checking</h2>
+  <p>The study is not closed. For two pairs of summits, Szczeliniec Wielki and Skalniak, and Okole and Folwarczna, the terrain model and the maps disagree about which summit is higher. Every further change to the list will have its own post here.</p>
+
+  <section class="talk" id="twoje-zdanie" data-post="sudety-na-modelu-terenu" hidden>
+    <h2>Your opinion</h2>
+    <p>Are the criteria for including summits clear to you? What is easy to understand, and what needs a better explanation? Do you have an idea for improving them or presenting them more clearly? Write to us; every comment will help us refine them.</p>
+    <form id="talk-form">
+      <label for="talk-msg">Message</label>
+      <textarea id="talk-msg" maxlength="3000" required></textarea>
+      <label for="talk-email">E-mail (optional, if you would like a reply)</label>
+      <input type="email" id="talk-email" autocomplete="email" maxlength="200">
+      <button type="submit" id="talk-send">Send</button>
+      <div class="status" id="talk-status" role="status"></div>
+    </form>
+    <p class="note">Your message goes directly to the author. We will describe the most interesting questions and suggestions in future posts. We do not publish your e-mail address.</p>
+  </section>
+
+  <a class="cta" href="../?lang=en#map-section">See the summits on the map →</a>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li>Digital terrain model (NMT), GUGiK (1 m grid, PL-KRON86-NH), PZGiK data available free of charge.</li>
+    <li>DMR 5G, ČÚZK, open data.</li>
+    <li>Topographic maps of Saxony (prominence of German summits).</li>
+    <li>Names and checks of summit elevations: © OpenStreetMap contributors, ODbL.</li>
+    <li>Division into cohorts: Jenks natural breaks method (<a href="../izolacja.html" hreflang="pl">isolation</a> and <a href="../wybitnosc.html" hreflang="pl">prominence</a> charts, in Polish).</li>
+  </ul>
+</article>
+<script src="rozmowa.js?v=20261223" defer></script>
+<script src="../licznik.js?v=20261222" defer></script>
+</body>
+</html>

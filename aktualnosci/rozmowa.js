@@ -16,6 +16,9 @@ var post = box.getAttribute('data-post');
 if(!form || !msg || !send || !status || !/^[a-z0-9-]{1,80}$/.test(post || '')) return;
 
 var MAX = 3000;
+/* język komunikatów według <html lang>; wersje angielskie wpisów: {id}-en.html, data-post taki sam jak w polskiej */
+var EN = document.documentElement.lang === 'en';
+function t(pl, en){ return EN ? en : pl; }
 var me = document.currentScript || document.querySelector('script[src*="rozmowa.js"]');
 var INIT = new URL('../firebase-init.js?v=20261026', me ? me.src : location.href).href;
 
@@ -52,11 +55,11 @@ msg.addEventListener('focus', function(){ loadFb().catch(function(){}); }, {once
 form.addEventListener('submit', function(ev){
   ev.preventDefault();
   var message = msg.value.trim(), email = mail ? mail.value.trim() : '';
-  if(!message){ say('Wpisz treść wiadomości.', true); msg.focus(); return; }
-  if(message.length > MAX){ say('Wiadomość może mieć najwyżej ' + MAX + ' znaków.', true); return; }
-  if(email && (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))){ say('Sprawdź adres e-mail albo zostaw to pole puste.', true); if(mail) mail.focus(); return; }
+  if(!message){ say(t('Wpisz treść wiadomości.', 'Please enter your message.'), true); msg.focus(); return; }
+  if(message.length > MAX){ say(t('Wiadomość może mieć najwyżej ' + MAX + ' znaków.', 'The message can have at most ' + MAX + ' characters.'), true); return; }
+  if(email && (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))){ say(t('Sprawdź adres e-mail albo zostaw to pole puste.', 'Check the e-mail address or leave this field empty.'), true); if(mail) mail.focus(); return; }
   send.disabled = true;
-  say('Wysyłam…');
+  say(t('Wysyłam…', 'Sending…'));
   loadFb().then(function(fb){
     // zalogowany na stronie głównej → ta sama sesja (ta sama domena); poczekaj, aż Firebase ją odtworzy
     var ready = fb.auth.authStateReady ? fb.auth.authStateReady() : Promise.resolve();
@@ -73,11 +76,11 @@ form.addEventListener('submit', function(ev){
     });
   }).then(function(){
     form.reset();
-    say('Dziękuję! Wiadomość trafiła do autora.');
+    say(t('Dziękuję! Wiadomość trafiła do autora.', 'Thank you! Your message has been sent to the author.'));
     send.disabled = false;
   }).catch(function(e){
     if(window.console) console.warn('Zapis wiadomości nieudany', e);
-    say('Nie udało się wysłać. Spróbuj ponownie za chwilę.', true);
+    say(t('Nie udało się wysłać. Spróbuj ponownie za chwilę.', 'Sending failed. Please try again in a moment.'), true);
     send.disabled = false;
   });
 });

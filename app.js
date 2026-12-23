@@ -35,6 +35,10 @@ function setLang(l){
   document.querySelectorAll('.lang-pl').forEach(el=>el.style.display=l==='pl'?'':'none');
   document.querySelectorAll('.lang-en').forEach(el=>el.style.display=l==='en'?'':'none');
 }
+/* ?lang=en — wejście z angielskich wpisów w aktualnosci/ (*-en.html) otwiera stronę po angielsku */
+document.addEventListener('DOMContentLoaded', ()=>{
+  try { if(new URLSearchParams(location.search).get('lang')==='en') setLang('en'); } catch(e){}
+});
 
 let GRUPY_GEOJSON;
 /* ═══════════════════════════════════════════
