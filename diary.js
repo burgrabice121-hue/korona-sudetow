@@ -2020,7 +2020,7 @@ function renderShare(){
   var hint = '', can = false;
   if(!cur.visitId) hint = 'Najpierw zapisz wejście — potem możesz je udostępnić uczestnikom.';
   else if(!user || !user.emailVerified) hint = 'Aby wysyłać zaproszenia, potwierdź swój adres e-mail (menu konta).';
-  else { can = true; hint = 'Uczestnik dostanie e-mail z zaproszeniem. Po przyjęciu zobaczy u siebie kopię tego wejścia (data, trasa, zdjęcia) i szczyt jako zdobyty. '+
+  else { can = true; hint = 'Uczestnik dostanie e-mail z zaproszeniem; jeśli na niego odpisze, odpowiedź przyjdzie na Twój adres (uczestnik go zobaczy). Po przyjęciu zobaczy u siebie kopię tego wejścia (data, trasa, zdjęcia) i szczyt jako zdobyty. '+
     'WhatsApp: zamiast adresu jednorazowy link — przyjmie go pierwsza osoba, która go otworzy i się zaloguje, więc każdemu wyślij osobny. '+
     'Zdjęcia i dane dodane później możecie sobie nawzajem przesłać przyciskiem „Wyślij zmiany”.'; }
   // wspólne wejście (przyjęte zaproszenie, w którąkolwiek stronę): wyjaśnienie przycisku „Wyślij zmiany”
