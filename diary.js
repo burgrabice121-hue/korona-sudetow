@@ -2026,7 +2026,7 @@ function renderShare(){
   // wspólne wejście (przyjęte zaproszenie, w którąkolwiek stronę): wyjaśnienie przycisku „Wyślij zmiany”
   var shared = linked.length || sent.some(function(x){ return statusOf(x)==='accepted'; });
   if(shared) hint += (hint ? ' ' : '') + '„Wyślij zmiany” proponuje drugiej osobie Twoje nowe zdjęcia i dane, których ona nie ma — '+
-    'nic jej nie nadpisuje, a ona sama decyduje, czy je przyjąć. Najpierw zapisz wejście.';
+    'poza poprawioną datą nic jej nie nadpisuje, a ona sama decyduje, czy je przyjąć. Najpierw zapisz wejście.';
   $('dy-share-in').disabled = $('dy-share-go').disabled = $('dy-share-wa').disabled = !can;
   renderWho(can);
   $('dy-share-hint').textContent = hint;
@@ -2062,17 +2062,22 @@ function renderWho(can){
   sel.hidden = !comps.length;
   sel.disabled = !can;
 }
-var OFFER_TIP = 'Zaproponuj drugiej osobie swoje nowe zdjęcia i dane, których nie ma (nic nie nadpisuje; ona decyduje, czy przyjąć)';
+var OFFER_TIP = 'Zaproponuj drugiej osobie swoje nowe zdjęcia i dane, których nie ma, albo poprawioną datę (reszty nie nadpisuje; ona decyduje, czy przyjąć)';
 
 /* ── aktualizacja wspólnego wejścia (offerUpdate / answerUpdate w functions/index.js) ──
-   Każda strona przyjętego zaproszenia może zaproponować drugiej nowe zdjęcia i pola, które tamta ma puste.
-   Nic nie jest nadpisywane; adresat przyjmuje albo odrzuca propozycję. */
+   Każda strona przyjętego zaproszenia może zaproponować drugiej nowe zdjęcia, pola, które tamta ma puste,
+   i poprawioną datę (P74). Poza datą nic nie jest nadpisywane; adresat przyjmuje albo odrzuca propozycję. */
 var FIELD_PL = {date:'data', from:'skąd', to:'dokąd', km:'dystans', ascent:'podejście', note:'wspomnienie', link:'link', track:'ślad trasy'};
-function offerSummary(n, keys, newDate){
+/* d: {date, dateApprox} u adresata i {newDate, newDateApprox} z propozycji (jak functions/mail.js) */
+function okDate(date, approx){ return (approx ? 'ok. ' : '')+fmtDate(date); }
+function replacesDate(d){ return !!(d.date && d.newDate && d.date!==d.newDate); }
+function offerSummary(n, keys, d){
   var parts = [];
   if(n) parts.push(n===1 ? '1 nowe zdjęcie' : n+(n<5 ? ' nowe zdjęcia' : ' nowych zdjęć'));
-  // P71: proponowana data z wartością (np. dokładna zamiast przybliżonej „ok.”)
-  var f = (keys||[]).map(function(k){ return k==='date' && newDate ? FIELD_PL[k]+' '+fmtDate(newDate) : FIELD_PL[k]; }).filter(Boolean);
+  var swap = replacesDate(d);
+  if(swap) parts.push('zmiana daty z '+okDate(d.date, d.dateApprox)+' na '+okDate(d.newDate, d.newDateApprox));
+  var f = (keys||[]).filter(function(k){ return !(swap && k==='date'); })
+    .map(function(k){ return k==='date' && d.newDate ? FIELD_PL[k]+' '+okDate(d.newDate, d.newDateApprox) : FIELD_PL[k]; }).filter(Boolean);
   if(f.length) parts.push('uzupełnienie: '+f.join(', '));
   return parts.join('; ');
 }
@@ -2084,7 +2089,7 @@ function sendOffer(inviteId, btn, errEl, onSent){
   f.callable('offerUpdate').then(function(fn){ return fn({inviteId:inviteId}); }).then(function(res){
     var d = res && res.data || {};
     if(btn){ btn.textContent = 'Wysłano'; }
-    toast('Wysłano propozycję: '+offerSummary(d.photoCount, d.fieldKeys, d.newDate)+(d.skipped ? ' (limit zdjęć: '+d.skipped+' pominięte)' : ''));
+    toast('Wysłano propozycję: '+offerSummary(d.photoCount, d.fieldKeys, d)+(d.skipped ? ' (limit zdjęć: '+d.skipped+' pominięte)' : ''));
     if(onSent) onSent();
   }).catch(function(e){
     console.warn('Wysłanie zmian nieudane', e);
@@ -2114,7 +2119,7 @@ function askOffer(targets, peakName, newPhotos, then){
   var what = newPhotos ? (newPhotos===1 ? 'nowe zdjęcie' : 'nowe zdjęcia') + ' i dane' : 'nowe dane';
   $('iv-title').textContent = '🔄 Wysłać zmiany towarzyszom?';
   $('iv-body').innerHTML = '<p class="iv-msg"><b>'+esc(peakName)+'</b> — to wspólne wejście. Wysłać '+what+' jako propozycję? '+
-    'Druga osoba dostanie tylko to, czego nie ma — nic jej nie nadpisze, a ona sama zdecyduje, czy przyjąć.</p>'+
+    'Druga osoba dostanie to, czego nie ma, i datę, jeśli ją zmieniasz. Innych pól nic jej nie nadpisze, a ona sama zdecyduje, czy przyjąć.</p>'+
     targets.map(function(t){
       return '<div class="iv-offer-row"><span>'+esc(t.name)+'</span>'+
         '<button type="button" class="dy-btn" data-askoffer="'+esc(t.id)+'">Wyślij zmiany</button></div>';
@@ -2179,11 +2184,12 @@ function offerCard(off, inList){
   var name = pk ? pk.p.name : off.peakId;
   return '<div class="'+(inList ? 'dl-inv' : 'iv-card')+'">'+
     (inList ? '<div class="dl-main"><div class="dl-name">'+esc(name)+(pk ? ' <small>'+esc(pk.p.pasmo)+'</small>' : '')+'</div>'+
-        '<div class="dl-meta">od: '+esc(off.fromName || 'uczestnik')+(off.date ? ' · '+(off.dateApprox ? 'ok. ' : '')+fmtDate(off.date) : '')+' · '+esc(offerSummary(off.photoCount, off.fieldKeys, off.newDate))+'</div></div>'
+        '<div class="dl-meta">od: '+esc(off.fromName || 'uczestnik')+(off.date && !replacesDate(off) ? ' · '+okDate(off.date, off.dateApprox) : '')+' · '+esc(offerSummary(off.photoCount, off.fieldKeys, off))+'</div></div>'
       : '<div class="iv-who"><b>'+esc(off.fromName || 'Uczestnik')+'</b> przesyła zmiany do Waszego wspólnego wejścia:</div>'+
         '<div class="iv-peak">'+esc(name)+(pk ? ' <small>'+esc(pk.p.pasmo)+'</small>' : '')+'</div>'+
-        '<div class="iv-meta">'+(off.date ? (off.dateApprox ? 'ok. ' : '')+fmtDate(off.date)+' · ' : '')+esc(offerSummary(off.photoCount, off.fieldKeys, off.newDate))+'</div>'+
-        '<div class="iv-after">Dopisane zostanie tylko to, czego nie masz — Twoje zdjęcia i wypełnione pola zostają bez zmian.</div>')+
+        '<div class="iv-meta">'+(off.date && !replacesDate(off) ? okDate(off.date, off.dateApprox)+' · ' : '')+esc(offerSummary(off.photoCount, off.fieldKeys, off))+'</div>'+
+        '<div class="iv-after">'+(replacesDate(off) ? 'Po przyjęciu data Twojego wejścia zmieni się na '+okDate(off.newDate, off.newDateApprox)+'. Poza tym dopisane' : 'Dopisane')+
+          ' zostanie tylko to, czego nie masz — Twoje zdjęcia i pozostałe wypełnione pola zostają bez zmian.</div>')+
     '<div class="'+(inList ? 'dl-inv-btns' : 'iv-btns')+'"><button type="button" class="dy-btn ghost" data-odecline="'+esc(off.id)+'">Odrzuć</button>'+
       '<button type="button" class="dy-btn primary" data-oapply="'+esc(off.id)+'">Przyjmij</button></div>'+
   '</div>';
