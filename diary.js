@@ -8,7 +8,7 @@
 (function(){
 'use strict';
 
-var MAX_NOTE = 5000, MAX_COMP = 20, MAX_COMP_LEN = 60, MAX_LINK = 500, MAX_PLACE = 100;
+var MAX_NOTE = 5000, MAX_COMP = 30, MAX_COMP_LEN = 60, MAX_LINK = 500, MAX_PLACE = 100;
 var MAX_KM = 1000, MAX_ASCENT = 10000;
 // MAX_PHOTOS: własne zdjęcia; wejście wspólne (partners = liczba współuczestników z przyjętych zaproszeń)
 // mieści dodatkowo po MAX_PHOTOS zdjęć od każdego (ext) — jak reguła validVisit i functions/sync.js
@@ -1230,6 +1230,7 @@ function addCompanion(raw, sure){
   if(cur.companions.length >= MAX_COMP){ $('dy-err').textContent = 'Maksymalnie '+MAX_COMP+' osób.'; return; }
   cur.companions.push(name);
   renderChips();
+  $('dy-comp').scrollTop = 1e4;                    // długa lista przewija się w polu: pokaż koniec z miejscem na wpis
 }
 
 function renderChips(){
