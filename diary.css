@@ -179,6 +179,11 @@ button.dl-comp:hover{border-color:rgba(240,192,64,.5)}
 .iv-peak small{font-size:12px;font-weight:400;color:#8B949E}
 .iv-meta{font-size:12px;color:#9AA4B2}
 .iv-offer-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px;color:#E6EDF3}
+.iv-offer-row>span{min-width:0;overflow-wrap:anywhere}
+.iv-offer-row .dy-btn{flex:none}
+.iv-offer-note{display:block;font-size:11px;color:#9AA4B2;margin-top:2px}
+.iv-offer-note[hidden]{display:none}
+.iv-offer-note.bad{color:#F87171}
 .iv-after{font-size:12px;color:#8B949E;line-height:1.45;margin-top:8px}
 .iv-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 .iv-btns .dy-btn.primary{padding:8px 22px;font-size:13px}

@@ -140,6 +140,18 @@ function shownList(arr){
   });
   return out;
 }
+/* P81: kogo usunięto ze wspólnego wejścia (prev → lista now): „Wyślij zmiany” zaproponuje usunięcie także u współuczestników
+   (functions/people.js compDiff). Osoba dopisana z powrotem wypada z listy. */
+function goneAfter(prev, now, shared){
+  var here = {}, seen = {};
+  if(!prev || !shared) return [];
+  now.forEach(function(c){ here[personKey(c)] = 1; });
+  return prev.compGone.concat(prev.companions).filter(function(c){
+    var k = personKey(c);
+    if(!pnorm(c) || here[k] || seen[k]) return false;
+    return (seen[k] = 1);
+  }).slice(-MAX_COMP);
+}
 /* etykieta jak cleanLabel() w functions/people.js */
 function cleanLabel(s){ return String(s==null?'':s).replace(/[@\/:<>\\]/g,' ').replace(/\s+/g,' ').trim().slice(0, MAX_COMP_LEN); }
 /* wszystkie osoby z wejść i książki: {key, uid, name, c (liczba wejść), spell (pisownie w wejściach)} */
@@ -221,6 +233,7 @@ function normalize(id, d){
     dateApprox: d.dateApprox===true && typeof d.date==='string',
     note: typeof d.note==='string' ? d.note : '',
     companions: comp,
+    compGone: Array.isArray(d.compGone) ? d.compGone.filter(function(x){ return typeof x==='string' && pnorm(x); }).slice(-MAX_COMP) : [],   // P81
     from: typeof d.from==='string' ? d.from : null,
     to: typeof d.to==='string' ? d.to : null,
     km: typeof d.km==='number' ? d.km : null,
@@ -1338,6 +1351,8 @@ function save(){
     updatedAt: f.serverTimestamp()
   };
   if(cur.partners) data.partners = cur.partners;   // wspólne wejście: bez tego pola reguły ograniczą zdjęcia do 6
+  var gone = goneAfter(visits[cur.visitId], data.companions, cur.partners || offerTargets().length);
+  if(gone.length) data.compGone = gone;             // P81: jak track — pole tylko, gdy potrzebne
   if(cur.track) data.track = cur.track;             // P56: pole tylko ze śladem (bez niego zapis działa i na starych regułach)
   var type = cur.type, idx = cur.idx, state = cur;
   var ref = cur.visitId
@@ -1783,7 +1798,9 @@ function rewriteVisits(fromKey, toName){
         if(seen[k]) return;
         seen[k] = 1; out.push(n);
       });
-      return f.updateDoc(f.doc(f.db,'users',user.uid,'visits',id), {companions:out.slice(0, MAX_COMP), updatedAt:f.serverTimestamp()});
+      var upd = {companions:out.slice(0, MAX_COMP), updatedAt:f.serverTimestamp()}, gone = goneAfter(visits[id], upd.companions, visits[id].partners);
+      if(gone.length || visits[id].compGone.length) upd.compGone = gone;   // P81: dawna nazwa do usunięcia u współuczestników
+      return f.updateDoc(f.doc(f.db,'users',user.uid,'visits',id), upd);
     });
   }, Promise.resolve()).then(function(){ return load(user); });
 }
@@ -2082,8 +2099,8 @@ function renderShare(){
     'Zdjęcia i dane dodane później możecie sobie nawzajem przesłać przyciskiem „Wyślij zmiany”.'; }
   // wspólne wejście (przyjęte zaproszenie, w którąkolwiek stronę): wyjaśnienie przycisku „Wyślij zmiany”
   var shared = linked.length || sent.some(function(x){ return statusOf(x)==='accepted'; });
-  if(shared) info += (info ? ' ' : '') + '„Wyślij zmiany” proponuje drugiej osobie Twoje nowe zdjęcia i dane, których ona nie ma — '+
-    'poza poprawioną datą nic jej nie nadpisuje, a ona sama decyduje, czy je przyjąć. Najpierw zapisz wejście.';
+  if(shared) info += (info ? ' ' : '') + '„Wyślij zmiany” proponuje drugiej osobie Twoje nowe zdjęcia, towarzyszy i dane, których ona nie ma, oraz usunięcie towarzyszy, których usuwasz u siebie — '+
+    'poza tym i poprawioną datą nic jej nie nadpisuje, a ona sama decyduje, czy je przyjąć. Najpierw zapisz wejście.';
   $('dy-share-in').disabled = $('dy-share-go').disabled = $('dy-share-wa').disabled = !can;
   renderWho(can);
   $('dy-share-hint').textContent = hint;
@@ -2121,7 +2138,7 @@ function renderWho(can){
   sel.hidden = !comps.length;
   sel.disabled = !can;
 }
-var OFFER_TIP = 'Zaproponuj drugiej osobie swoje nowe zdjęcia i dane, których nie ma, albo poprawioną datę (reszty nie nadpisuje; ona decyduje, czy przyjąć)';
+var OFFER_TIP = 'Zaproponuj drugiej osobie swoje nowe zdjęcia, towarzyszy i dane, których nie ma, albo poprawioną datę (reszty nie nadpisuje; ona decyduje, czy przyjąć)';
 
 /* ── aktualizacja wspólnego wejścia (offerUpdate / answerUpdate w functions/index.js) ──
    Każda strona przyjętego zaproszenia może zaproponować drugiej nowe zdjęcia, pola, które tamta ma puste,
@@ -2130,7 +2147,7 @@ var FIELD_PL = {date:'data', from:'skąd', to:'dokąd', km:'dystans', ascent:'po
 /* d: {date, dateApprox} u adresata i {newDate, newDateApprox} z propozycji (jak functions/mail.js) */
 function okDate(date, approx){ return (approx ? 'ok. ' : '')+fmtDate(date); }
 function replacesDate(d){ return !!(d.date && d.newDate && d.date!==d.newDate); }
-function offerSummary(n, keys, d){
+function offerSummary(n, keys, d, brief){
   var parts = [];
   if(n) parts.push(n===1 ? '1 nowe zdjęcie' : n+(n<5 ? ' nowe zdjęcia' : ' nowych zdjęć'));
   var swap = replacesDate(d);
@@ -2138,24 +2155,44 @@ function offerSummary(n, keys, d){
   var f = (keys||[]).filter(function(k){ return !(swap && k==='date'); })
     .map(function(k){ return k==='date' && d.newDate ? FIELD_PL[k]+' '+okDate(d.newDate, d.newDateApprox) : FIELD_PL[k]; }).filter(Boolean);
   if(f.length) parts.push('uzupełnienie: '+f.join(', '));
+  // P81: brief (komunikat po wysłaniu) — same liczby, karta propozycji — imiona
+  var comp = function(a, what){ if(a && a.length) parts.push('towarzysze do '+what+': '+(brief ? a.length : a.join(', '))); };
+  comp(d.compAdd, 'dopisania'); comp(d.compDel, 'usunięcia');
   return parts.join('; ');
+}
+/* P80: wynik przy osobie, której dotyczy (okno „Wysłać zmiany towarzyszom?” ma po jednym wierszu na osobę) */
+function offerNote(row, txt, bad){
+  var n = row.querySelector('.iv-offer-note');
+  if(!n){ n = document.createElement('small'); n.className = 'iv-offer-note'; row.firstChild.appendChild(n); }
+  n.textContent = txt; n.hidden = !txt;
+  n.classList.toggle('bad', !!bad);
 }
 function sendOffer(inviteId, btn, errEl, onSent){
   var f = fb(), err = errEl || $('dy-err'); if(!f || !f.callable) return;
   if(isDirty()){ err.textContent = 'Najpierw zapisz zmiany w wejściu — druga osoba dostanie zapisaną wersję.'; return; }
+  var row = btn && btn.closest('.iv-offer-row'), label = btn && btn.textContent;
   if(btn){ btn.disabled = true; btn.textContent = 'Wysyłam…'; }
   err.textContent = '';
+  if(row) offerNote(row, '');
   f.callable('offerUpdate').then(function(fn){ return fn({inviteId:inviteId}); }).then(function(res){
     var d = res && res.data || {};
-    if(btn){ btn.textContent = 'Wysłano'; }
-    toast('Wysłano propozycję: '+offerSummary(d.photoCount, d.fieldKeys, d)+(d.skipped ? ' (limit zdjęć: '+d.skipped+' pominięte)' : ''));
+    if(btn){ btn.textContent = row ? 'Wysłano ✓' : 'Wysłano'; }
+    toast('Wysłano propozycję: '+offerSummary(d.photoCount, d.fieldKeys, d, true)+(d.skipped ? ' (limit zdjęć: '+d.skipped+' pominięte)' : ''));
     if(onSent) onSent();
   }).catch(function(e){
     console.warn('Wysłanie zmian nieudane', e);
-    if(btn){ btn.disabled = false; btn.textContent = 'Wyślij zmiany'; }
     var code = e && e.code || '';
+    // to nie błąd: ta osoba ma już wszystko, co można jej zaproponować (komunikaty offerUpdate w functions/index.js)
+    if(row && code==='functions/failed-precondition' && /nie ma czego wysłać/i.test(e.message || '')){
+      btn.textContent = 'Nic nowego';
+      offerNote(row, /miejsca/.test(e.message) ? 'nie ma już miejsca na Twoje zdjęcia, resztę ma uzupełnioną' : 'ma już Twoje zdjęcia, towarzyszy i wypełnione pola');
+      $('iv-later').textContent = 'Zamknij';
+      return;
+    }
+    if(btn){ btn.disabled = false; btn.textContent = label; }
     var known = ['functions/failed-precondition','functions/permission-denied','functions/not-found'];
-    err.textContent = known.indexOf(code)!==-1 && e.message ? e.message : 'Nie udało się wysłać zmian. Spróbuj później.';
+    var msg = known.indexOf(code)!==-1 && e.message ? e.message : 'Nie udało się wysłać zmian. Spróbuj później.';
+    if(row) offerNote(row, msg, true); else err.textContent = msg;
   });
 }
 /* P49: po zapisie wspólnego wejścia z nowymi zdjęciami lub danymi — od razu propozycja „Wyślij zmiany”
@@ -2167,6 +2204,8 @@ function offerTargets(){
 }
 function offerWorth(prev, data, newPhotos){
   if(newPhotos > 0) return true;
+  var keys = function(a){ return shownList(a).map(personKey).sort().join('|'); };
+  if(keys(prev ? prev.companions : []) !== keys(data.companions)) return true;   // P81: dopisani albo usunięci towarzysze
   return OFFER_FIELDS.some(function(k){
     var a = prev ? prev[k] : null, b = data[k];
     if(a === '' ) a = null; if(b === '') b = null;
@@ -2178,7 +2217,7 @@ function askOffer(targets, peakName, newPhotos, then){
   var what = newPhotos ? (newPhotos===1 ? 'nowe zdjęcie' : 'nowe zdjęcia') + ' i dane' : 'nowe dane';
   $('iv-title').textContent = '🔄 Wysłać zmiany towarzyszom?';
   $('iv-body').innerHTML = '<p class="iv-msg"><b>'+esc(peakName)+'</b> — to wspólne wejście. Wysłać '+what+' jako propozycję? '+
-    'Druga osoba dostanie to, czego nie ma, i datę, jeśli ją zmieniasz. Innych pól nic jej nie nadpisze, a ona sama zdecyduje, czy przyjąć.</p>'+
+    'Druga osoba dostanie to, czego nie ma, i datę, jeśli ją zmieniasz. Towarzysze usunięci u Ciebie znikną też u niej. Innych pól nic jej nie nadpisze, a ona sama zdecyduje, czy przyjąć.</p>'+
     targets.map(function(t){
       return '<div class="iv-offer-row"><span>'+esc(t.name)+'</span>'+
         '<button type="button" class="dy-btn" data-askoffer="'+esc(t.id)+'">Wyślij zmiany</button></div>';
@@ -2248,7 +2287,8 @@ function offerCard(off, inList){
         '<div class="iv-peak">'+esc(name)+(pk ? ' <small>'+esc(pk.p.pasmo)+'</small>' : '')+'</div>'+
         '<div class="iv-meta">'+(off.date && !replacesDate(off) ? okDate(off.date, off.dateApprox)+' · ' : '')+esc(offerSummary(off.photoCount, off.fieldKeys, off))+'</div>'+
         '<div class="iv-after">'+(replacesDate(off) ? 'Po przyjęciu data Twojego wejścia zmieni się na '+okDate(off.newDate, off.newDateApprox)+'. Poza tym dopisane' : 'Dopisane')+
-          ' zostanie tylko to, czego nie masz — Twoje zdjęcia i pozostałe wypełnione pola zostają bez zmian.</div>')+
+          ' zostanie tylko to, czego nie masz — Twoje zdjęcia i pozostałe wypełnione pola zostają bez zmian.'+
+          (off.compDel && off.compDel.length ? ' Towarzysze do usunięcia to wpisy, które ta osoba usunęła ze swojego wejścia.' : '')+'</div>')+
     '<div class="'+(inList ? 'dl-inv-btns' : 'iv-btns')+'"><button type="button" class="dy-btn ghost" data-odecline="'+esc(off.id)+'">Odrzuć</button>'+
       '<button type="button" class="dy-btn primary" data-oapply="'+esc(off.id)+'">Przyjmij</button></div>'+
   '</div>';
