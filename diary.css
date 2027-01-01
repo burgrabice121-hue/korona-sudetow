@@ -69,13 +69,8 @@
 .dy-ph.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:transparent;border:1px dashed #4A5568;color:#F0C040;font-size:18px;line-height:1;cursor:pointer;font-family:inherit}
 .dy-ph.add span{font-size:9px;color:#9AA4B2;margin-top:1px}
 .dy-ph.add:hover{border-color:var(--gold,#D4A017)}
-/* wklejanie (P76, P77): kafelek i podpowiedź wszędzie, gdzie jest mysz lub touchpad, także przy ekranie dotykowym;
-   na telefonie ukryte — zdjęcia wybiera się tam z galerii */
-.dy-ph.add.paste,.dy-ph-hint{display:none}
-@media (any-hover:hover) and (any-pointer:fine){
-  .dy-ph.add.paste{display:flex}
-  .dy-ph-hint:not([hidden]){display:block}
-}
+/* wklejanie (P76–P78): kafelek i podpowiedź ukryte tylko na telefonie i tablecie (klasa no-paste z diary.js) */
+.no-paste .dy-ph.add.paste,.no-paste .dy-ph-hint{display:none}
 @media (min-width:561px){ .dy-photos{flex-wrap:wrap} }
 
 /* stopka */
@@ -239,3 +234,20 @@ button.dl-comp:hover{border-color:rgba(240,192,64,.5)}
 .dl-gpx-help ol{margin:6px 0 4px 18px;padding:0}
 .dl-gpx-help li{margin:2px 0}
 .dl-gpx-help p{margin:4px 0 0;color:#8B949E}
+/* P78: szeroki układ — całe okno wejścia na jednym ekranie bez przewijania (także przy powiększeniu 150%) */
+.dy-share-more[hidden]{display:none}
+.dy-share-more summary{cursor:pointer;color:#C9D1D9;width:max-content}
+@media (min-width:900px){
+  #diary-overlay .dy-box{width:940px}
+  .dy-field.w2{grid-column:span 2}.dy-field.w3{grid-column:span 3}.dy-field.w5{grid-column:span 5}.dy-field.w7{grid-column:span 7}
+  /* zaproszenia po prawej na wysokość dwóch rzędów: towarzysze i zdjęcia po lewej */
+  #diary-overlay #dy-share{grid-row:span 2}
+  #diary-overlay #dy-share .dy-share-row{flex-wrap:nowrap}
+  #diary-overlay #dy-share #dy-share-in{flex:1 1 0}
+  #diary-overlay #dy-share-who{flex:0 1 150px}
+  #diary-overlay .dy-photos{gap:4px}
+  #diary-overlay .dy-ph{flex-basis:48px;width:48px;height:48px}
+}
+@media (min-width:900px) and (max-height:640px){
+  #diary-overlay #dy-note{height:48px}
+}

@@ -683,30 +683,31 @@ function ensureDom(){
         '<button class="dy-close" id="dy-x" title="Zamknij">✕</button></div>'+
       '<div class="dy-visits" id="dy-visits"></div>'+
       '<div class="dy-body"><div class="dy-grid">'+
-        '<div class="dy-field c4"><label for="dy-date">Data wejścia</label><input type="date" id="dy-date">'+
+        '<div class="dy-field c4 w2"><label for="dy-date">Data wejścia</label><input type="date" id="dy-date">'+
           '<label class="dy-approx" title="Zaznacz, gdy nie pamiętasz dokładnego dnia (np. wejścia sprzed lat). Odznacz, gdy ustalisz dokładną datę.">'+
           '<input type="checkbox" id="dy-date-approx"> data orientacyjna</label></div>'+
-        '<div class="dy-field c4 m6"><label for="dy-from">Skąd</label><input type="text" id="dy-from" list="dy-places" maxlength="'+MAX_PLACE+'" placeholder="np. Karpacz" autocomplete="off"></div>'+
-        '<div class="dy-field c4 m6"><label for="dy-to">Dokąd</label><input type="text" id="dy-to" list="dy-places" maxlength="'+MAX_PLACE+'" placeholder="np. Śnieżka" autocomplete="off"></div>'+
-        '<div class="dy-field c3 m6"><label for="dy-km">Dystans (km)</label><input type="text" id="dy-km" inputmode="decimal" placeholder="12,5" autocomplete="off"></div>'+
-        '<div class="dy-field c3 m6"><label for="dy-asc">Podejście (m)</label><input type="text" id="dy-asc" inputmode="numeric" placeholder="800" autocomplete="off"></div>'+
-        '<div class="dy-field c6"><label for="dy-link">Link (Strava, Mapy.cz, album…)</label><input type="url" id="dy-link" maxlength="'+MAX_LINK+'" placeholder="https://"></div>'+
-        '<div class="dy-field c12"><label>Trasa na mapie</label>'+
+        '<div class="dy-field c4 m6 w3"><label for="dy-from">Skąd</label><input type="text" id="dy-from" list="dy-places" maxlength="'+MAX_PLACE+'" placeholder="np. Karpacz" autocomplete="off"></div>'+
+        '<div class="dy-field c4 m6 w3"><label for="dy-to">Dokąd</label><input type="text" id="dy-to" list="dy-places" maxlength="'+MAX_PLACE+'" placeholder="np. Śnieżka" autocomplete="off"></div>'+
+        '<div class="dy-field c3 m6 w2"><label for="dy-km">Dystans (km)</label><input type="text" id="dy-km" inputmode="decimal" placeholder="12,5" autocomplete="off"></div>'+
+        '<div class="dy-field c3 m6 w2"><label for="dy-asc">Podejście (m)</label><input type="text" id="dy-asc" inputmode="numeric" placeholder="800" autocomplete="off"></div>'+
+        '<div class="dy-field c6 w5"><label for="dy-link">Link (Strava, Mapy.cz, album…)</label><input type="url" id="dy-link" maxlength="'+MAX_LINK+'" placeholder="https://"></div>'+
+        '<div class="dy-field c12 w7"><label>Trasa na mapie</label>'+
           '<div class="dy-trk"><span class="dy-trk-info" id="dy-trk-info"></span>'+
           '<button type="button" class="dy-btn ghost" id="dy-trk-add">Dodaj plik GPX</button>'+
           '<button type="button" class="dy-btn ghost" id="dy-trk-del" hidden>Usuń ślad</button></div>'+
           '<input type="file" id="dy-trk-file" accept=".gpx,application/gpx+xml" hidden></div>'+
-        '<div class="dy-field c12"><label for="dy-comp-in">Towarzysze</label>'+
+        '<div class="dy-field c12 w5"><label for="dy-comp-in">Towarzysze</label>'+
           '<div class="dy-comp" id="dy-comp"><span id="dy-chips"></span>'+
           '<input type="text" id="dy-comp-in" maxlength="'+MAX_COMP_LEN+'" placeholder="Imię i Enter" autocomplete="off"></div>'+
           '<div class="dy-suggest" id="dy-suggest"></div></div>'+
-        '<div class="dy-field c12" id="dy-share" hidden><label for="dy-share-in">Zaproś drogą sudecką (e-mail lub WhatsApp)</label>'+
+        '<div class="dy-field c12 w7" id="dy-share" hidden><label for="dy-share-in">Zaproś drogą sudecką (e-mail lub WhatsApp)</label>'+
           '<div class="dy-share-row"><input type="email" id="dy-share-in" maxlength="254" placeholder="adres@przyklad.pl" autocomplete="off">'+
           '<select id="dy-share-who" title="Kto to z listy towarzyszy? Połączy tę osobę z jej kontem."></select>'+
           '<button type="button" class="dy-btn ghost" id="dy-share-go">Wyślij</button>'+
           '<button type="button" class="dy-btn ghost dy-wa" id="dy-share-wa" title="Jednorazowy link do zaproszenia, wysłany przez WhatsApp">WhatsApp</button></div>'+
-          '<div class="dy-share-hint" id="dy-share-hint"></div><div class="dy-share-list" id="dy-share-list"></div></div>'+
-        '<div class="dy-field c12"><label>Zdjęcia <span class="dy-count" id="dy-ph-count"></span>'+
+          '<div class="dy-share-hint" id="dy-share-hint"></div>'+
+          '<details class="dy-share-hint dy-share-more" id="dy-share-more"><summary>Jak to działa?</summary><div id="dy-share-info"></div></details><div class="dy-share-list" id="dy-share-list"></div></div>'+
+        '<div class="dy-field c12 w5"><label>Zdjęcia <span class="dy-count" id="dy-ph-count"></span>'+
           '<button type="button" class="dy-ph-edit" id="dy-ph-edit" hidden>Edytuj</button></label>'+
           '<div class="dy-photos" id="dy-photos"></div>'+
           '<div class="dy-share-hint dy-ph-hint" id="dy-ph-hint">Zdjęcie skopiowane np. w WhatsAppie („Kopiuj obraz”) możesz tu wkleić: Ctrl+V lub „wklej”.</div>'+
@@ -743,6 +744,7 @@ function ensureDom(){
     '</div></div>'+
   '<div id="dy-toast" class="dy-toast"></div>';
   while(wrap.firstChild) document.body.appendChild(wrap.firstChild);
+  $('diary-overlay').classList.toggle('no-paste', isPhone());
 
   $('dy-x').onclick = $('dy-cancel').onclick = function(){ closeForm(true); };
   $('dl-x').onclick = closeList;
@@ -1110,6 +1112,12 @@ function renderPhotos(){
   });
 }
 
+/* telefon lub tablet: po nazwie urządzenia, nie po myszy — komputer z ekranem dotykowym bywa w Chrome
+   zgłaszany jak dotykowy i kafelek „wklej” się nie pokazywał (P78) */
+function isPhone(){
+  var ua = navigator.userAgent || '', d = navigator.userAgentData;
+  return !!(d && d.mobile) || /Android|iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+}
 /* P76: zdjęcia ze schowka. Obraz skopiowany z komunikatora nie ma EXIF, więc bez miejsca i daty zdjęcia. */
 var NO_CLIP_IMG = 'W schowku nie ma zdjęcia. W WhatsAppie kliknij zdjęcie prawym przyciskiem i wybierz „Kopiuj obraz”.';
 function canPaste(){
@@ -2064,19 +2072,22 @@ function renderShare(){
   box.hidden = !INVITES_ON;
   if(!INVITES_ON || !cur) return;
   var user = curUser();
-  var hint = '', can = false;
+  var hint = '', info = '', can = false;
   if(!cur.visitId) hint = 'Najpierw zapisz wejście — potem możesz je udostępnić uczestnikom.';
   else if(!user || !user.emailVerified) hint = 'Aby wysyłać zaproszenia, potwierdź swój adres e-mail (menu konta).';
-  else { can = true; hint = 'Uczestnik dostanie e-mail z zaproszeniem; jeśli na niego odpisze, odpowiedź przyjdzie na Twój adres (uczestnik go zobaczy). Po przyjęciu zobaczy u siebie kopię tego wejścia (data, trasa, zdjęcia) i szczyt jako zdobyty. '+
-    'WhatsApp: zamiast adresu jednorazowy link — przyjmie go pierwsza osoba, która go otworzy i się zaloguje, więc każdemu wyślij osobny. '+
+  else { can = true; hint = 'E-mail: uczestnik zobaczy Twój adres i może na niego odpisać. WhatsApp: link dla jednej osoby, każdemu wyślij osobny.';
+    info = 'Po przyjęciu zaproszenia uczestnik zobaczy u siebie kopię tego wejścia (data, trasa, zdjęcia) i szczyt jako zdobyty. '+
+    'Link z WhatsAppa przyjmie pierwsza osoba, która go otworzy i się zaloguje. '+
     'Zdjęcia i dane dodane później możecie sobie nawzajem przesłać przyciskiem „Wyślij zmiany”.'; }
   // wspólne wejście (przyjęte zaproszenie, w którąkolwiek stronę): wyjaśnienie przycisku „Wyślij zmiany”
   var shared = linked.length || sent.some(function(x){ return statusOf(x)==='accepted'; });
-  if(shared) hint += (hint ? ' ' : '') + '„Wyślij zmiany” proponuje drugiej osobie Twoje nowe zdjęcia i dane, których ona nie ma — '+
+  if(shared) info += (info ? ' ' : '') + '„Wyślij zmiany” proponuje drugiej osobie Twoje nowe zdjęcia i dane, których ona nie ma — '+
     'poza poprawioną datą nic jej nie nadpisuje, a ona sama decyduje, czy je przyjąć. Najpierw zapisz wejście.';
   $('dy-share-in').disabled = $('dy-share-go').disabled = $('dy-share-wa').disabled = !can;
   renderWho(can);
   $('dy-share-hint').textContent = hint;
+  $('dy-share-info').textContent = info;
+  $('dy-share-more').hidden = !info;
   $('dy-share-list').innerHTML = sent.map(function(inv){
     var st = statusOf(inv);
     if(inv.channel==='link') return linkRow(inv, st);
