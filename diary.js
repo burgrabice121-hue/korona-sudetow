@@ -707,9 +707,9 @@ function ensureDom(){
           '<button type="button" class="dy-btn ghost dy-wa" id="dy-share-wa" title="Jednorazowy link do zaproszenia, wysłany przez WhatsApp">WhatsApp</button></div>'+
           '<div class="dy-share-hint" id="dy-share-hint"></div><div class="dy-share-list" id="dy-share-list"></div></div>'+
         '<div class="dy-field c12"><label>Zdjęcia <span class="dy-count" id="dy-ph-count"></span>'+
-          '<button type="button" class="dy-ph-edit" id="dy-ph-edit" hidden>Edytuj</button>'+
-          '<button type="button" class="dy-ph-edit dy-ph-paste" id="dy-ph-paste" title="Skopiowany obraz, np. z WhatsAppa: prawy przycisk na zdjęciu → Kopiuj obraz, a tutaj Wklej albo Ctrl+V">Wklej (Ctrl+V)</button></label>'+
+          '<button type="button" class="dy-ph-edit" id="dy-ph-edit" hidden>Edytuj</button></label>'+
           '<div class="dy-photos" id="dy-photos"></div>'+
+          '<div class="dy-share-hint dy-ph-hint" id="dy-ph-hint">Zdjęcie skopiowane np. w WhatsAppie („Kopiuj obraz”) możesz tu wkleić: Ctrl+V lub „wklej”.</div>'+
           '<input type="file" id="dy-ph-file" accept="image/*" multiple hidden></div>'+
         '<div class="dy-field c12"><label for="dy-note">Wspomnienie <span class="dy-count" id="dy-count"></span></label>'+
           '<textarea id="dy-note" rows="3" maxlength="'+MAX_NOTE+'" placeholder="Pogoda, widoki, co się działo…"></textarea></div>'+
@@ -780,6 +780,7 @@ function ensureDom(){
       return;
     }
     if(ev.target.closest('[data-addph]')) $('dy-ph-file').click();
+    if(ev.target.closest('[data-pasteph]')) pasteFromButton();
   });
   $('dy-ph-edit').addEventListener('click', function(ev){
     ev.preventDefault();
@@ -787,7 +788,6 @@ function ensureDom(){
     cur.photoEdit = !cur.photoEdit; renderPhotos();
   });
   // P76: zdjęcie ze schowka (np. WhatsApp: „Kopiuj obraz”) — Ctrl+V w otwartym formularzu albo przycisk „Wklej”
-  $('dy-ph-paste').addEventListener('click', function(ev){ ev.preventDefault(); pasteFromButton(); });
   document.addEventListener('paste', onPaste);
   $('dy-ph-file').addEventListener('change', function(){
     var files = Array.prototype.slice.call(this.files||[]);
@@ -1085,7 +1085,8 @@ function renderPhotos(){
       (cur.photoEdit ? '<button type="button" class="dy-ph-x" data-rmph="'+i+'" aria-label="Usuń zdjęcie '+(i+1)+'">×</button>' : '')+'</div>';
   }).join('');
   if(photoRoom() > 0){
-    h += '<button type="button" class="dy-ph add" data-addph="1" aria-label="Dodaj zdjęcia">＋<span>zdjęcie</span></button>';
+    h += '<button type="button" class="dy-ph add" data-addph="1" aria-label="Dodaj zdjęcia">＋<span>zdjęcie</span></button>'+
+      '<button type="button" class="dy-ph add paste" data-pasteph="1" aria-label="Wklej skopiowane zdjęcie (Ctrl+V)">📋<span>wklej</span></button>';
   }
   box.innerHTML = h;
   var ext = cur.photos.filter(function(p){ return p.ext; }).length;
@@ -1093,7 +1094,7 @@ function renderPhotos(){
   if(!cur.photos.length) cur.photoEdit = false;
   var pe = $('dy-ph-edit');
   pe.hidden = !cur.photos.length;
-  $('dy-ph-paste').hidden = photoRoom() <= 0;
+  $('dy-ph-hint').hidden = photoRoom() <= 0;
   pe.textContent = cur.photoEdit ? 'Gotowe' : 'Edytuj';
   pe.classList.toggle('on', !!cur.photoEdit);
   box.classList.toggle('editing', !!cur.photoEdit);

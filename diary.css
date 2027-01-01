@@ -62,10 +62,6 @@
 .dy-ph-x:hover{background:#EF4444}
 .dy-ph-edit{margin-left:8px;background:none;border:1px solid #4A5568;border-radius:4px;color:#9AA4B2;font:inherit;font-size:11px;padding:0 6px;cursor:pointer;text-transform:none;letter-spacing:0}
 .dy-ph-edit:hover,.dy-ph-edit.on{border-color:#EF4444;color:#F5F0E8}
-.dy-ph-paste:hover{border-color:var(--gold,#D4A017)}
-/* wklejanie: tylko komputer (na telefonie zdjęcia wybiera się z galerii) */
-@media (hover:none),(pointer:coarse){ .dy-ph-paste{display:none} }
-@media (hover:hover) and (pointer:fine){ #dy-ph-count{margin:0 auto 0 8px} }
 .dy-photos.editing .dy-ph:not(.add){outline:1px dashed rgba(239,68,68,.6);outline-offset:-1px}
 .dy-photos.editing .dy-ph-x{width:22px;height:22px;font-size:15px;background:rgba(185,28,28,.9)}
 .dy-ph-pin{position:absolute;left:2px;bottom:2px;width:auto!important;height:auto!important;font-size:12px;line-height:1;text-decoration:none;background:rgba(0,0,0,.6);border-radius:8px;padding:1px 3px}
@@ -73,6 +69,14 @@
 .dy-ph.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:transparent;border:1px dashed #4A5568;color:#F0C040;font-size:18px;line-height:1;cursor:pointer;font-family:inherit}
 .dy-ph.add span{font-size:9px;color:#9AA4B2;margin-top:1px}
 .dy-ph.add:hover{border-color:var(--gold,#D4A017)}
+/* wklejanie (P76, P77): kafelek i podpowiedź wszędzie, gdzie jest mysz lub touchpad, także przy ekranie dotykowym;
+   na telefonie ukryte — zdjęcia wybiera się tam z galerii */
+.dy-ph.add.paste,.dy-ph-hint{display:none}
+@media (any-hover:hover) and (any-pointer:fine){
+  .dy-ph.add.paste{display:flex}
+  .dy-ph-hint:not([hidden]){display:block}
+}
+@media (min-width:561px){ .dy-photos{flex-wrap:wrap} }
 
 /* stopka */
 .dy-foot{display:flex;align-items:center;gap:8px;padding:.55rem 1rem;border-top:1px solid var(--border,#30363D)}
