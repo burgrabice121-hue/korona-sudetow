@@ -62,6 +62,10 @@
 .dy-ph-x:hover{background:#EF4444}
 .dy-ph-edit{margin-left:8px;background:none;border:1px solid #4A5568;border-radius:4px;color:#9AA4B2;font:inherit;font-size:11px;padding:0 6px;cursor:pointer;text-transform:none;letter-spacing:0}
 .dy-ph-edit:hover,.dy-ph-edit.on{border-color:#EF4444;color:#F5F0E8}
+.dy-ph-paste:hover{border-color:var(--gold,#D4A017)}
+/* wklejanie: tylko komputer (na telefonie zdjęcia wybiera się z galerii) */
+@media (hover:none),(pointer:coarse){ .dy-ph-paste{display:none} }
+@media (hover:hover) and (pointer:fine){ #dy-ph-count{margin:0 auto 0 8px} }
 .dy-photos.editing .dy-ph:not(.add){outline:1px dashed rgba(239,68,68,.6);outline-offset:-1px}
 .dy-photos.editing .dy-ph-x{width:22px;height:22px;font-size:15px;background:rgba(185,28,28,.9)}
 .dy-ph-pin{position:absolute;left:2px;bottom:2px;width:auto!important;height:auto!important;font-size:12px;line-height:1;text-decoration:none;background:rgba(0,0,0,.6);border-radius:8px;padding:1px 3px}

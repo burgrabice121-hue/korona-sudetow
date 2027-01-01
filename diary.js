@@ -707,7 +707,8 @@ function ensureDom(){
           '<button type="button" class="dy-btn ghost dy-wa" id="dy-share-wa" title="Jednorazowy link do zaproszenia, wysłany przez WhatsApp">WhatsApp</button></div>'+
           '<div class="dy-share-hint" id="dy-share-hint"></div><div class="dy-share-list" id="dy-share-list"></div></div>'+
         '<div class="dy-field c12"><label>Zdjęcia <span class="dy-count" id="dy-ph-count"></span>'+
-          '<button type="button" class="dy-ph-edit" id="dy-ph-edit" hidden>Edytuj</button></label>'+
+          '<button type="button" class="dy-ph-edit" id="dy-ph-edit" hidden>Edytuj</button>'+
+          '<button type="button" class="dy-ph-edit dy-ph-paste" id="dy-ph-paste" title="Skopiowany obraz, np. z WhatsAppa: prawy przycisk na zdjęciu → Kopiuj obraz, a tutaj Wklej albo Ctrl+V">Wklej (Ctrl+V)</button></label>'+
           '<div class="dy-photos" id="dy-photos"></div>'+
           '<input type="file" id="dy-ph-file" accept="image/*" multiple hidden></div>'+
         '<div class="dy-field c12"><label for="dy-note">Wspomnienie <span class="dy-count" id="dy-count"></span></label>'+
@@ -785,6 +786,9 @@ function ensureDom(){
     if(!cur) return;
     cur.photoEdit = !cur.photoEdit; renderPhotos();
   });
+  // P76: zdjęcie ze schowka (np. WhatsApp: „Kopiuj obraz”) — Ctrl+V w otwartym formularzu albo przycisk „Wklej”
+  $('dy-ph-paste').addEventListener('click', function(ev){ ev.preventDefault(); pasteFromButton(); });
+  document.addEventListener('paste', onPaste);
   $('dy-ph-file').addEventListener('change', function(){
     var files = Array.prototype.slice.call(this.files||[]);
     this.value = '';
@@ -1089,6 +1093,7 @@ function renderPhotos(){
   if(!cur.photos.length) cur.photoEdit = false;
   var pe = $('dy-ph-edit');
   pe.hidden = !cur.photos.length;
+  $('dy-ph-paste').hidden = photoRoom() <= 0;
   pe.textContent = cur.photoEdit ? 'Gotowe' : 'Edytuj';
   pe.classList.toggle('on', !!cur.photoEdit);
   box.classList.toggle('editing', !!cur.photoEdit);
@@ -1101,6 +1106,45 @@ function renderPhotos(){
     if(!img) return;
     photoUrl(user.uid, visitId, p.id, true).then(function(u){ if(img.isConnected) img.src = u; }).catch(function(){ if(img.isConnected) img.classList.add('broken'); });
     photoUrl(user.uid, visitId, p.id, false).then(function(u){ if(a.isConnected) a.href = u; }).catch(function(){});
+  });
+}
+
+/* P76: zdjęcia ze schowka. Obraz skopiowany z komunikatora nie ma EXIF, więc bez miejsca i daty zdjęcia. */
+var NO_CLIP_IMG = 'W schowku nie ma zdjęcia. W WhatsAppie kliknij zdjęcie prawym przyciskiem i wybierz „Kopiuj obraz”.';
+function canPaste(){
+  return !!cur && !cur.busy && !$('diary-overlay').classList.contains('hidden') && $('invite-overlay').classList.contains('hidden');
+}
+function onPaste(ev){
+  var cd = ev.clipboardData;
+  if(!cd || !canPaste()) return;
+  var t = ev.target, inText = !!(t && t.closest && t.closest('textarea, input:not([type=checkbox]):not([type=file])'));
+  // tekst wklejany do pola zostaje tekstem (Word i Excel kopiują razem z nim obraz)
+  if(inText && cd.getData('text/plain')) return;
+  var files = Array.prototype.filter.call(cd.files || [], function(f){ return /^image\//.test(f.type); });
+  if(!files.length){ if(!inText) $('dy-err').textContent = NO_CLIP_IMG; return; }
+  ev.preventDefault();
+  if(photoRoom() > 0) toast('Wklejam zdjęcie…');
+  addPhotoFiles(files);
+}
+function pasteFromButton(){
+  if(!canPaste()) return;
+  var err = $('dy-err'), tok = cur;
+  err.textContent = '';
+  if(!navigator.clipboard || !navigator.clipboard.read){ err.textContent = 'Ta przeglądarka nie pozwala na wklejanie przyciskiem — naciśnij Ctrl+V.'; return; }
+  navigator.clipboard.read().then(function(items){
+    return Promise.all(items.map(function(it){
+      var type = it.types.filter(function(x){ return /^image\//.test(x); })[0];
+      return type ? it.getType(type).then(function(b){ return new File([b], 'zdjęcie ze schowka', {type:type}); }) : null;
+    }));
+  }).then(function(files){
+    if(cur !== tok || !canPaste()) return;
+    files = files.filter(Boolean);
+    if(!files.length){ err.textContent = NO_CLIP_IMG; return; }
+    if(photoRoom() > 0) toast('Wklejam zdjęcie…');
+    addPhotoFiles(files);
+  }).catch(function(e){
+    console.warn('Odczyt schowka nieudany', e);
+    if(cur === tok) err.textContent = 'Przeglądarka nie dała dostępu do schowka — naciśnij Ctrl+V.';
   });
 }
 
@@ -1120,6 +1164,8 @@ function addPhotoFiles(files){
       if(file.size > MAX_SRC_BYTES){ err.textContent = 'Zdjęcie „'+file.name+'” jest za duże (maks. 30 MB).'; return; }
       return Promise.all([processPhoto(file), readMeta(file)]).then(function(res){
         if(cur !== tok) return;
+        // dwa szybkie wklejenia liczą wolne miejsca, zanim pierwsze zdjęcie dojdzie
+        if(photoRoom() <= 0){ err.textContent = 'Maksymalnie '+MAX_PHOTOS+' własnych zdjęć na wejście.'; return; }
         var r = res[0], meta = res[1];
         var ph = {id:newPhotoId(), isNew:true, blob:r.full, thumb:r.thumb, objUrl:URL.createObjectURL(r.thumb)};
         if(meta.lat!=null){ ph.lat = meta.lat; ph.lng = meta.lng; }
